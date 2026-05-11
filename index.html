@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StickerVibe — Make Funny Stickers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bangers&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #f59e0b;
+            --bg: #0f0f1a;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-hover: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 50%);
+            animation: bgPulse 10s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Header */
+        header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(15, 15, 26, 0.8);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            -webkit-text-fill-color: white;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--secondary), #db2777);
+            color: white;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+        }
+
+        /* Main Layout */
+        .app-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 320px;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(20px);
+            overflow-y: auto;
+            max-height: calc(100vh - 120px);
+        }
+
+        .panel-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 24px;
+            border: 2px dashed var(--border);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .canvas-wrapper.has-image {
+            border-style: solid;
+            border-color: var(--border);
+        }
+
+        .canvas-wrapper.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        #stickerCanvas {
+            display: block;
+            max-width: 100%;
+            max-height: 70vh;
+        }
+
+        .upload-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            padding: 2rem;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .upload-text {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-hint {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .canvas-controls {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Tools */
+        .tool-section {
+            margin-bottom: 2rem;
+        }
+
+        .tool-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .tool-item {
+            aspect-ratio: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-item:hover {
+            transform: scale(1.1) rotate(5deg);
+            background: var(--surface-hover);
+            border-color: var(--primary);
+            z-index: 10;
+        }
+
+        .tool-item:active {
+            transform: scale(0.95);
+        }
+
+        /* Templates */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .template-item {
+            aspect-ratio: 1;
+            background: var(--surface);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .template-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .template-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .template-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .template-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 0.5rem;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* Text Input */
+        .text-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .input-field {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .font-select {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .font-option {
+            padding: 0.5rem;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+        }
+
+        .font-option.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .font-option[data-font="Bangers"] { font-family: 'Bangers', cursive; }
+        .font-option[data-font="Permanent Marker"] { font-family: 'Permanent Marker', cursive; }
+        .font-option[data-font="Pacifico"] { font-family: 'Pacifico', cursive; }
+        .font-option[data-font="Inter"] { font-family: 'Inter', sans-serif; font-weight: 800; }
+
+        /* Sliders */
+        .slider-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: var(--surface);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+            transition: transform 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Color Picker */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .color-option {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .color-option:hover, .color-option.active {
+            border-color: white;
+            transform: scale(1.15);
+        }
+
+        /* Filters */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Layer Item */
+        .layer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            cursor: move;
+            transition: all 0.2s ease;
+        }
+
+        .layer-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .layer-item.dragging {
+            opacity: 0.5;
+        }
+
+        .layer-thumb {
+            width: 40px;
+            height: 40px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .layer-info {
+            flex: 1;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .layer-actions {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .layer-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .layer-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        /* Funny Presets */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .preset-card {
+            background: linear-gradient(135deg, var(--surface), rgba(99, 102, 241, 0.1));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preset-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .preset-card:hover {
+            transform: translateX(8px);
+            border-color: var(--primary);
+        }
+
+        .preset-card:hover::before {
+            opacity: 1;
+        }
+
+        .preset-emoji {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .preset-title {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .preset-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Hidden file input */
+        #fileInput {
+            display: none;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto auto;
+            }
+            .panel {
+                max-height: none;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 15, 26, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            border-radius: 24px;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Selection outline on canvas */
+        .selection-box {
+            position: absolute;
+            border: 2px dashed var(--primary);
+            pointer-events: none;
+            display: none;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+        }
+
+        .selection-box.active {
+            display: block;
+        }
+
+        .resize-handle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .resize-handle.nw { top: -6px; left: -6px; cursor: nw-resize; }
+        .resize-handle.ne { top: -6px; right: -6px; cursor: ne-resize; }
+        .resize-handle.sw { bottom: -6px; left: -6px; cursor: sw-resize; }
+        .resize-handle.se { bottom: -6px; right: -6px; cursor: se-resize; }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">😂</div>
+            StickerVibe
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="resetCanvas()">
+                <span>🗑️</span> Clear
+            </button>
+            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                <span>📁</span> Upload
+            </button>
+            <button class="btn btn-accent" onclick="downloadSticker()">
+                <span>💾</span> Export
+            </button>
+        </div>
+    </header>
+
+    <input type="file" id="fileInput" accept="image/*" onchange="handleFileUpload(event)">
+
+    <div class="app-container">
+        <!-- Left Panel: Tools & Stickers -->
+        <div class="panel">
+            <div class="tool-section">
+                <div class="panel-title">
+                    <span>😜</span> Funny Stickers
+                </div>
+                <div class="tool-grid" id="stickerGrid">
+                    <!-- Stickers injected by JS -->
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <div class="panel-title">
+                    <span>🎨</span> Templates
+                </div>
+                <div class="template-grid" id="templateGrid">
+                    <!-- Templates injected by JS -->
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <div class="panel-title">
+                    <span>⚡</span> Quick Presets
+                </div>
+                <div class="preset-grid" id="presetGrid">
+                    <!-- Presets injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Center: Canvas -->
+        <div class="canvas-area">
+            <div class="canvas-wrapper" id="canvasWrapper">
+                <canvas id="stickerCanvas" width="600" height="600"></canvas>
+                <div class="upload-placeholder" id="uploadPlaceholder">
+                    <div class="upload-icon floating">🎭</div>
+                    <div class="upload-text">Drop an image or click Upload</div>
+                    <div class="upload-hint">Supports JPG, PNG, WEBP</div>
+                </div>
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="spinner"></div>
+                </div>
+                <div class="selection-box" id="selectionBox">
+                    <div class="resize-handle nw"></div>
+                    <div class="resize-handle ne"></div>
+                    <div class="resize-handle sw"></div>
+                    <div class="resize-handle se"></div>
+                </div>
+            </div>
+            
+            <div class="canvas-controls">
+                <button class="btn btn-secondary" onclick="undo()">↩️ Undo</button>
+                <button class="btn btn-secondary" onclick="redo()">↪️ Redo</button>
+                <button class="btn btn-secondary" onclick="flipHorizontal()">↔️ Flip H</button>
+                <button class="btn btn-secondary" onclick="flipVertical()">↕️ Flip V</button>
+                <button class="btn btn-secondary" onclick="rotateLayer(90)">↻ 90°</button>
+                <button class="btn btn-secondary" onclick="rotateLayer(-90)">↺ -90°</button>
+            </div>
+        </div>
+
+        <!-- Right Panel: Layers & Properties -->
+        <div class="panel">
+            <div class="tool-section">
+                <div class="panel-title">
+                    <span>✏️</span> Add Text
+                </div>
+                <div class="text-input-group">
+                    <input type="text" class="input-field" id="textInput" placeholder="Type something funny..." maxlength="50">
+                    <div class="font-select" id="fontSelect">
+                        <div class="font-option active" data-font="Bangers" style="font-family: 'Bangers'">Funny</div>
+                        <div class="font-option" data-font="Permanent Marker" style="font-family: 'Permanent Marker'">Casual</div>
+                        <div class="font-option" data-font="Pacifico" style="font-family: 'Pacifico'">Cute</div>
+                        <div class="font-option" data-font="Inter" style="font-family: 'Inter'; font-weight: 800">Bold</div>
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Size</span>
+                            <span id="textSizeValue">48px</span>
+                        </div>
+                        <input type="range" id="textSize" min="12" max="120" value="48">
+                    </div>
+                    <div class="color-grid" id="textColorGrid">
+                        <div class="color-option active" style="background: #ffffff"></div>
+                        <div class="color-option" style="background: #ef4444"></div>
+                        <div class="color-option" style="background: #f59e0b"></div>
+                        <div class="color-option" style="background: #10b981"></div>
+                        <div class="color-option" style="background: #3b82f6"></div>
+                        <div class="color-option" style="background: #8b5cf6"></div>
+                        <div class="color-option" style="background: #ec4899"></div>
+                        <div class="color-option" style="background: #000000"></div>
+                        <div class="color-option" style="background: #fbbf24"></div>
+                        <div class="color-option" style="background: #06b6d4"></div>
+                        <div class="color-option" style="background: #f97316"></div>
+                        <div class="color-option" style="background: #84cc16"></div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 0.5rem" onclick="addTextLayer()">
+                        Add Text
+                    </button>
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <div class="panel-title">
+                    <span>🎭</span> Filters
+                </div>
+                <div class="filter-grid" id="filterGrid">
+                    <button class="filter-btn active" data-filter="none">Normal</button>
+                    <button class="filter-btn" data-filter="grayscale">B&W</button>
+                    <button class="filter-btn" data-filter="sepia">Retro</button>
+                    <button class="filter-btn" data-filter="invert">Invert</button>
+                    <button class="filter-btn" data-filter="saturate">Vivid</button>
+                    <button class="filter-btn" data-filter="blur">Soft</button>
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <div class="panel-title">
+                    <span>📐</span> Adjustments
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span>Opacity</span><span id="opacityValue">100%</span></div>
+                    <input type="range" id="opacitySlider" min="10" max="100" value="100" oninput="updateOpacity(this.value)">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span>Scale</span><span id="scaleValue">100%</span></div>
+                    <input type="range" id="scaleSlider" min="20" max="200" value="100" oninput="updateScale(this.value)">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label"><span>Rotation</span><span id="rotationValue">0°</span></div>
+                    <input type="range" id="rotationSlider" min="0" max="360" value="0" oninput="updateRotation(this.value)">
+                </div>
+            </div>
+
+            <div class="tool-section">
+                <div class="panel-title">
+                    <span>🥪</span> Layers
+                </div>
+                <div class="layer-list" id="layerList">
+                    <!-- Layers injected by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span id="toastIcon">✅</span>
+        <span id="toastMessage">Action completed!</span>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('stickerCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvasWrapper');
+        const placeholder = document.getElementById('uploadPlaceholder');
+        
+        let layers = [];
+        let selectedLayerIndex = -1;
+        let history = [];
+        let historyIndex = -1;
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+        let currentFilter = 'none';
+        
+        // Sticker emoji library
+        const stickers = [
+            '😂', '🤣', '😭', '😱', '🤯', '😎', '🤓', '🥸', 
+            '🤡', '👻', '👽', '🤖', '💩', '🔥', '💯', '✨',
+            '🎉', '🦄', '🌈', '💀', '🍆', '🍑', '🥑', '🍕',
+            '🍺', '🍷', '☕', '🧃', '🐸', '🐱', '🐶', '🦊',
+            '👀', '👄', '💅', '🤌', '🫡', '🤝', '👍', '👎',
+            '🎭', '🎪', '🎯', '🎲', '🎸', '🎺', '🎻', '🎹'
+        ];
+
+        // Templates (using placeholder colors - in real app would be actual images)
+        const templates = [
+            { name: 'Distracted', color: '#6366f1', emoji: '🙈' },
+            { name: 'Drake', color: '#ec4899', emoji: '🙅' },
+            { name: 'Doge', color: '#f59e0b', emoji: '🐕' },
+            { name: 'Pepe', color: '#10b981', emoji: '🐸' },
+            { name: 'Wojak', color: '#f97316', emoji: '😢' },
+            { name: 'Chad', color: '#3b82f6', emoji: '💪' }
+        ];
+
+        // Funny presets
+        const presets = [
+            { emoji: '🤡', title: 'Clown World', desc: 'When everything is a joke' },
+            { emoji: '💀', title: 'Dead Inside', desc: 'For those monday moods' },
+            { emoji: '😎', title: 'Cool Vibes', desc: 'Too cool for school' },
+            { emoji: '🤯', title: 'Mind Blown', desc: 'When it hits different' },
+            { emoji: '🍿', title: 'Popcorn Time', desc: 'Watching the drama unfold' },
+            { emoji: '🫠', title: 'Melting', desc: 'Just vibing and melting' }
+        ];
+
+        // Initialize
+        function init() {
+            renderStickers();
+            renderTemplates();
+            renderPresets();
+            renderLayers();
+            setupEventListeners();
+            saveHistory();
+        }
+
+        function renderStickers() {
+            const grid = document.getElementById('stickerGrid');
+            grid.innerHTML = stickers.map(s => 
+                `<div class="tool-item pop-in" onclick="addSticker('${s}')" title="Add ${s}">${s}</div>`
+            ).join('');
+        }
+
+        function renderTemplates() {
+            const grid = document.getElementById('templateGrid');
+            grid.innerHTML = templates.map((t, i) => 
+                `<div class="template-item" onclick="loadTemplate(${i})" style="background: ${t.color}">
+                    <div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:3rem">${t.emoji}</div>
+                    <div class="template-label">${t.name}</div>
+                </div>`
+            ).join('');
+        }
+
+        function renderPresets() {
+            const grid = document.getElementById('presetGrid');
+            grid.innerHTML = presets.map((p, i) => 
+                `<div class="preset-card" onclick="applyPreset(${i})">
+                    <div class="preset-emoji">${p.emoji}</div>
+                    <div class="preset-title">${p.title}</div>
+                    <div class="preset-desc">${p.desc}</div>
+                </div>`
+            ).join('');
+        }
+
+        // Layer management
+        function addLayer(type, content, options = {}) {
+            const layer = {
+                id: Date.now(),
+                type,
+                content,
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                scale: options.scale || 1,
+                rotation: options.rotation || 0,
+                opacity: options.opacity || 1,
+                font: options.font || 'Bangers',
+                fontSize: options.fontSize || 48,
+                color: options.color || '#ffffff',
+                filter: options.filter || 'none',
+                flipH: false,
+                flipV: false
+            };
+            
+            layers.push(layer);
+            selectedLayerIndex = layers.length - 1;
+            renderLayers();
+            renderCanvas();
+            saveHistory();
+            showToast('Added ' + type, '🎉');
+        }
+
+        function addSticker(emoji) {
+            addLayer('sticker', emoji, { scale: 1.5 });
+        }
+
+        function addTextLayer() {
+            const text = document.getElementById('textInput').value.trim();
+            if (!text) {
+                showToast('Please enter some text!', '⚠️');
+                return;
+            }
+            const font = document.querySelector('.font-option.active')?.dataset.font || 'Bangers';
+            const size = parseInt(document.getElementById('textSize').value);
+            const color = document.querySelector('.color-option.active')?.style.background || '#ffffff';
+            
+            addLayer('text', text, { font, fontSize: size, color, scale: 1 });
+            document.getElementById('textInput').value = '';
+        }
+
+        function loadTemplate(index) {
+            const t = templates[index];
+            // Create a colored background as base
+            const layer = {
+                id: Date.now(),
+                type: 'base',
+                content: null,
+                color: t.color,
+                x: 0, y: 0,
+                width: canvas.width,
+                height: canvas.height,
+                scale: 1, rotation: 0, opacity: 1
+            };
+            layers = [layer];
+            selectedLayerIndex = 0;
+            
+            // Add emoji
+            setTimeout(() => {
+                addLayer('sticker', t.emoji, { scale: 2, fontSize: 120 });
+            }, 100);
+            
+            wrapper.classList.add('has-image');
+            placeholder.style.display = 'none';
+        }
+
+        function applyPreset(index) {
+            const p = presets[index];
+            // Clear and apply preset style
+            layers = [];
+            
+            // Background
+            const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#f97316', '#8b5cf6'];
+            const bg = {
+                id: Date.now(),
+                type: 'base',
+                content: null,
+                color: colors[index % colors.length],
+                x: 0, y: 0,
+                width: canvas.width,
+                height: canvas.height,
+                scale: 1, rotation: 0, opacity: 1
+            };
+            layers.push(bg);
+            
+            // Add big emoji
+            setTimeout(() => {
+                addLayer('sticker', p.emoji, { scale: 3, y: canvas.height * 0.4 });
+                // Add text
+                setTimeout(() => {
+                    addLayer('text', p.title.toUpperCase(), { 
+                        font: 'Bangers', 
+                        fontSize: 64, 
+                        color: '#ffffff',
+                        y: canvas.height * 0.75,
+                        scale: 1.2
+                    });
+                }, 100);
+            }, 100);
+            
+            wrapper.classList.add('has-image');
+            placeholder.style.display = 'none';
+        }
+
+        function renderCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Fill background if no base layer
+            if (!layers.some(l => l.type === 'base')) {
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+            
+            layers.forEach((layer, index) => {
+                ctx.save();
+                
+                if (layer.type === 'base') {
+                    ctx.fillStyle = layer.color || '#1a1a2e';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.restore();
+                    return;
+                }
+                
+                ctx.globalAlpha = layer.opacity;
+                ctx.translate(layer.x, layer.y);
+                ctx.rotate((layer.rotation * Math.PI) / 180);
+                ctx.scale(layer.flipH ? -layer.scale : layer.scale, layer.flipV ? -layer.scale : layer.scale);
+                
+                // Apply filter
+                if (layer.filter && layer.filter !== 'none') {
+                    ctx.filter = getFilterString(layer.filter);
+                }
+                
+                if (layer.type === 'sticker') {
+                    ctx.font = `${layer.fontSize || 80}px serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(layer.content, 0, 0);
+                } else if (layer.type === 'text') {
+                    ctx.font = `${layer.fontSize || 48}px "${layer.font}"`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = layer.color || '#ffffff';
+                    
+                    // Text stroke for better visibility
+                    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+                    ctx.lineWidth = 4;
+                    ctx.strokeText(layer.content, 0, 0);
+                    ctx.fillText(layer.content, 0, 0);
+                }
+                
+                ctx.restore();
+            });
+            
+            // Draw selection indicator
+            if (selectedLayerIndex >= 0 && layers[selectedLayerIndex]) {
+                const l = layers[selectedLayerIndex];
+                if (l.type !== 'base') {
+                    drawSelectionBox(l);
+                }
+            }
+        }
+
+        function getFilterString(filter) {
+            switch(filter) {
+                case 'grayscale': return 'grayscale(100%)';
+                case 'sepia': return 'sepia(100%)';
+                case 'invert': return 'invert(100%)';
+                case 'saturate': return 'saturate(200%)';
+                case 'blur': return 'blur(2px)';
+                default: return 'none';
+            }
+        }
+
+        function drawSelectionBox(layer) {
+            const box = document.getElementById('selectionBox');
+            const size = layer.type === 'sticker' ? (layer.fontSize || 80) * layer.scale : 
+                        (layer.fontSize || 48) * layer.scale * (layer.content?.length || 1) * 0.6;
+            
+            // Approximate positioning
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = rect.width / canvas.width;
+            const scaleY = rect.height / canvas.height;
+            
+            const displayX = layer.x * scaleX;
+            const displayY = layer.y * scaleY;
+            const displaySize = size * scaleX;
+            
+            box.style.left = (displayX - displaySize/2) + 'px';
+            box.style.top = (displayY - displaySize/2) + 'px';
+            box.style.width = displaySize + 'px';
+            box.style.height = displaySize + 'px';
+            box.style.transform = `rotate(${layer.rotation}deg)`;
+            box.classList.add('active');
+        }
+
+        function renderLayers() {
+            const list = document.getElementById('layerList');
+            if (layers.length === 0) {
+                list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:2rem 0;font-size:0.875rem">No layers yet</div>';
+                return;
+            }
+            
+            list.innerHTML = layers.slice().reverse().map((l, i) => {
+                const actualIndex = layers.length - 1 - i;
+                const isSelected = actualIndex === selectedLayerIndex;
+                let icon, label;
+                
+                if (l.type === 'base') { icon = '🎨'; label = 'Background'; }
+                else if (l.type === 'sticker') { icon = l.content; label = 'Sticker'; }
+                else { icon = '✏️'; label = l.content.substring(0, 15) + (l.content.length > 15 ? '...' : ''); }
+                
+                return `
+                    <div class="layer-item ${isSelected ? 'active' : ''}" 
+                         onclick="selectLayer(${actualIndex})" 
+                         draggable="true"
+                         ondragstart="dragLayerStart(event, ${actualIndex})"
+                         ondragover="dragLayerOver(event)"
+                         ondrop="dragLayerDrop(event, ${actualIndex})">
+                        <div class="layer-thumb">${icon}</div>
+                        <div class="layer-info">${label}</div>
+                        <div class="layer-actions">
+                            <button class="layer-btn" onclick="event.stopPropagation(); deleteLayer(${actualIndex})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Update controls
+            if (selectedLayerIndex >= 0 && layers[selectedLayerIndex]) {
+                const l = layers[selectedLayerIndex];
+                document.getElementById('opacitySlider').value = (l.opacity * 100);
+                document.getElementById('opacityValue').textContent = Math.round(l.opacity * 100) + '%';
+                document.getElementById('scaleSlider').value = l.scale * 100;
+                document.getElementById('scaleValue').textContent = Math.round(l.scale * 100) + '%';
+                document.getElementById('rotationSlider').value = l.rotation;
+                document.getElementById('rotationValue').textContent = Math.round(l.rotation) + '°';
+            }
+        }
+
+        function selectLayer(index) {
+            selectedLayerIndex = index;
+            renderLayers();
+            renderCanvas();
+        }
+
+        function deleteLayer(index) {
+            layers.splice(index, 1);
+            if (selectedLayerIndex >= layers.length) selectedLayerIndex = layers.length - 1;
+            renderLayers();
+            renderCanvas();
+            saveHistory();
+            showToast('Layer deleted', '🗑️');
+        }
+
+        // Drag and drop on canvas
+        function setupEventListeners() {
+            // Canvas mouse events
+            canvas.addEventListener('mousedown', handleMouseDown);
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('mouseup', handleMouseUp);
+            canvas.addEventListener('mouseleave', handleMouseUp);
+            
+            // Touch events
+            canvas.addEventListener('touchstart', handleTouchStart, { passive: false });
+            canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+            canvas.addEventListener('touchend', handleMouseUp);
+            
+            // File drop
+            wrapper.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                wrapper.classList.add('dragover');
+            });
+            wrapper.addEventListener('dragleave', () => wrapper.classList.remove('dragover'));
+            wrapper.addEventListener('drop', handleDrop);
+            
+            // Font selection
+            document.querySelectorAll('.font-option').forEach(el => {
+                el.addEventListener('click', () => {
+                    document.querySelectorAll('.font-option').forEach(o => o.classList.remove('active'));
+                    el.classList.add('active');
+                });
+            });
+            
+            // Color selection
+            document.querySelectorAll('.color-option').forEach(el => {
+                el.addEventListener('click', () => {
+                    document.querySelectorAll('.color-option').forEach(o => o.classList.remove('active'));
+                    el.classList.add('active');
+                });
+            });
+            
+            // Filter selection
+            document.querySelectorAll('.filter-btn').forEach(el => {
+                el.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    el.classList.add('active');
+                    if (selectedLayerIndex >= 0) {
+                        layers[selectedLayerIndex].filter = el.dataset.filter;
+                        renderCanvas();
+                        saveHistory();
+                    }
+                });
+            });
+            
+            // Text size
+            document.getElementById('textSize').addEventListener('input', (e) => {
+                document.getElementById('textSizeValue').textContent = e.target.value + 'px';
+            });
+            
+            // Click outside to deselect
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.canvas-area') && !e.target.closest('.layer-list')) {
+                    document.getElementById('selectionBox').classList.remove('active');
+                }
+            });
+        }
+
+        function handleMouseDown(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            // Find clicked layer (reverse order - top first)
+            for (let i = layers.length - 1; i >= 0; i--) {
+                if (layers[i].type === 'base') continue;
+                const l = layers[i];
+                const size = l.type === 'sticker' ? (l.fontSize || 80) * l.scale : 
+                            (l.fontSize || 48) * l.scale * (l.content?.length || 1) * 0.6;
+                
+                const dx = x - l.x;
+                const dy = y - l.y;
+                if (Math.sqrt(dx*dx + dy*dy) < size / 1.5) {
+                    selectedLayerIndex = i;
+                    isDragging = true;
+                    dragStart = { x: x - l.x, y: y - l.y };
+                    renderLayers();
+                    renderCanvas();
+                    return;
+                }
+            }
+            
+            selectedLayerIndex = -1;
+            document.getElementById('selectionBox').classList.remove('active');
+            renderLayers();
+            renderCanvas();
+        }
+
+        function handleMouseMove(e) {
+            if (!isDragging || selectedLayerIndex < 0) return;
+            e.preventDefault();
+            
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX;
+            const y = (e.clientY - rect.top) * scaleY;
+            
+            layers[selectedLayerIndex].x = x - dragStart.x;
+            layers[selectedLayerIndex].y = y - dragStart.y;
+            renderCanvas();
+        }
+
+        function handleMouseUp() {
+            if (isDragging) {
+                isDragging = false;
+                saveHistory();
+            }
+        }
+
+        function handleTouchStart(e) {
+            if (e.touches.length === 1) {
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousedown', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            }
+        }
+
+        function handleTouchMove(e) {
+            if (e.touches.length === 1) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const mouseEvent = new MouseEvent('mousemove', {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY
+                });
+                canvas.dispatchEvent(mouseEvent);
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            wrapper.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                loadImageFile(files[0]);
+            }
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (file) loadImageFile(file);
+        }
+
+        function loadImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showToast('Please upload an image file', '⚠️');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    // Resize canvas to fit image while maintaining aspect ratio
+                    const maxSize = 800;
+                    let w = img.width;
+                    let h = img.height;
+                    
+                    if (w > maxSize || h > maxSize) {
+                        if (w > h) {
+                            h = (h / w) * maxSize;
+                            w = maxSize;
+                        } else {
+                            w = (w / h) * maxSize;
+                            h = maxSize;
+                        }
+                    }
+                    
+                    canvas.width = w;
+                    canvas.height = h;
+                    
+                    // Add as base layer
+                    const layer = {
+                        id: Date.now(),
+                        type: 'image',
+                        content: img,
+                        x: w/2, y: h/2,
+                        scale: 1, rotation: 0, opacity: 1,
+                        width: w, height: h
+                    };
+                    
+                    // Keep non-base layers, replace base
+                    layers = layers.filter(l => l.type !== 'base' && l.type !== 'image');
+                    layers.unshift(layer);
+                    selectedLayerIndex = 0;
+                    
+                    wrapper.classList.add('has-image');
+                    placeholder.style.display = 'none';
+                    renderLayers();
+                    renderCanvas();
+                    saveHistory();
+                    showToast('Image loaded!', '📸');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Adjustments
+        function updateOpacity(val) {
+            document.getElementById('opacityValue').textContent = val + '%';
+            if (selectedLayerIndex >= 0) {
+                layers[selectedLayerIndex].opacity = val / 100;
+                renderCanvas();
+            }
+        }
+
+        function updateScale(val) {
+            document.getElementById('scaleValue').textContent = val + '%';
+            if (selectedLayerIndex >= 0) {
+                layers[selectedLayerIndex].scale = val / 100;
+                renderCanvas();
+            }
+        }
+
+        function updateRotation(val) {
+            document.getElementById('rotationValue').textContent = val + '°';
+            if (selectedLayerIndex >= 0) {
+                layers[selectedLayerIndex].rotation = parseInt(val);
+                renderCanvas();
+            }
+        }
+
+        function flipHorizontal() {
+            if (selectedLayerIndex >= 0) {
+                layers[selectedLayerIndex].flipH = !layers[selectedLayerIndex].flipH;
+                renderCanvas();
+                saveHistory();
+            }
+        }
+
+        function flipVertical() {
+            if (selectedLayerIndex >= 0) {
+                layers[selectedLayerIndex].flipV = !layers[selectedLayerIndex].flipV;
+                renderCanvas();
+                saveHistory();
+            }
+        }
+
+        function rotateLayer(deg) {
+            if (selectedLayerIndex >= 0) {
+                layers[selectedLayerIndex].rotation = (layers[selectedLayerIndex].rotation + deg) % 360;
+                document.getElementById('rotationSlider').value = layers[selectedLayerIndex].rotation;
+                document.getElementById('rotationValue').textContent = layers[selectedLayerIndex].rotation + '°';
+                renderCanvas();
+                saveHistory();
+            }
+        }
+
+        // History
+        function saveHistory() {
+            historyIndex++;
+            history = history.slice(0, historyIndex);
+            history.push(JSON.parse(JSON.stringify(layers.map(l => {
+                // Handle image objects specially
+                const copy = {...l};
+                if (l.type === 'image' && l.content instanceof Image) {
+                    copy.content = l.content.src;
+                }
+                return copy;
+            })));
+        }
+
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                restoreHistory();
+                showToast('Undo', '↩️');
+            }
+        }
+
+        function redo() {
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                restoreHistory();
+                showToast('Redo', '↪️');
+            }
+        }
+
+        function restoreHistory() {
+            const state = history[historyIndex];
+            layers = state.map(l => {
+                if (l.type === 'image' && typeof l.content === 'string') {
+                    const img = new Image();
+                    img.src = l.content;
+                    l.content = img;
+                }
+                return l;
+            });
+            renderLayers();
+            renderCanvas();
+        }
+
+        // Layer reordering
+        let draggedLayerIndex = null;
+
+        function dragLayerStart(e, index) {
+            draggedLayerIndex = index;
+            e.target.classList.add('dragging');
+        }
+
+        function dragLayerOver(e) {
+            e.preventDefault();
+        }
+
+        function dragLayerDrop(e, index) {
+            e.preventDefault();
+            if (draggedLayerIndex === null) return;
+            
+            const item = document.querySelector('.layer-item.dragging');
+            if (item) item.classList.remove('dragging');
+            
+            if (draggedLayerIndex !== index) {
+                const [moved] = layers.splice(draggedLayerIndex, 1);
+                layers.splice(index, 0, moved);
+                selectedLayerIndex = index;
+                renderLayers();
+                renderCanvas();
+                saveHistory();
+            }
+            draggedLayerIndex = null;
+        }
+
+        // Export
+        function downloadSticker() {
+            if (layers.length === 0) {
+                showToast('Nothing to export!', '⚠️');
+                return;
+            }
+            
+            // Create temporary canvas for export (without selection box)
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tCtx = tempCanvas.getContext('2d');
+            
+            // Draw all layers
+            layers.forEach(layer => {
+                tCtx.save();
+                
+                if (layer.type === 'base') {
+                    tCtx.fillStyle = layer.color || '#1a1a2e';
+                    tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                    tCtx.restore();
+                    return;
+                }
+                
+                if (layer.type === 'image') {
+                    tCtx.drawImage(layer.content, 0, 0, tempCanvas.width, tempCanvas.height);
+                    tCtx.restore();
+                    return;
+                }
+                
+                tCtx.globalAlpha = layer.opacity;
+                tCtx.translate(layer.x, layer.y);
+                tCtx.rotate((layer.rotation * Math.PI) / 180);
+                tCtx.scale(layer.flipH ? -layer.scale : layer.scale, layer.flipV ? -layer.scale : layer.scale);
+                
+                if (layer.filter && layer.filter !== 'none') {
+                    tCtx.filter = getFilterString(layer.filter);
+                }
+                
+                if (layer.type === 'sticker') {
+                    tCtx.font = `${layer.fontSize || 80}px serif`;
+                    tCtx.textAlign = 'center';
+                    tCtx.textBaseline = 'middle';
+                    tCtx.fillText(layer.content, 0, 0);
+                } else if (layer.type === 'text') {
+                    tCtx.font = `${layer.fontSize || 48}px "${layer.font}"`;
+                    tCtx.textAlign = 'center';
+                    tCtx.textBaseline = 'middle';
+                    tCtx.fillStyle = layer.color || '#ffffff';
+                    tCtx.strokeStyle = 'rgba(0,0,0,0.8)';
+                    tCtx.lineWidth = 4;
+                    tCtx.strokeText(layer.content, 0, 0);
+                    tCtx.fillText(layer.content, 0, 0);
+                }
+                
+                tCtx.restore();
+            });
+            
+            const link = document.createElement('a');
+            link.download = `stickervibe-${Date.now()}.png`;
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+            
+            showToast('Sticker saved!', '💾');
+        }
+
+        function resetCanvas() {
+            if (confirm('Clear everything?')) {
+                layers = [];
+                selectedLayerIndex = -1;
+                wrapper.classList.remove('has-image');
+                placeholder.style.display = 'block';
+                document.getElementById('selectionBox').classList.remove('active');
+                renderLayers();
+                renderCanvas();
+                saveHistory();
+                showToast('Canvas cleared', '🗑️');
+            }
+        }
+
+        // Toast
+        function showToast(message, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
